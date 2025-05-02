@@ -1,8 +1,9 @@
 /* eslint-disable no-console */
-import { CliScale, CliSequenceGenerator } from '../aliases'
+import { CliScale } from '../aliases'
 import { LogData } from './types'
+import { CliMidiChOutletPort } from '../aliases/port'
 
-export async function setupLogStream(generators: CliSequenceGenerator[], scales: CliScale[]) {
+export async function setupLogStream(ports: CliMidiChOutletPort[], scales: CliScale[]) {
   if (!(await isStreamAvailable())) return
 
   let time = 0
@@ -12,7 +13,8 @@ export async function setupLogStream(generators: CliSequenceGenerator[], scales:
     void sendStream({
       head: msToMinutesSeconds(time),
       body: {
-        p: generators.map((g) => g.logState),
+        p: ports.map(p => p.logState),
+        g: ports.map((p) => p.generator.logState),
         s: scales.map((s) => s.logState),
       },
     })

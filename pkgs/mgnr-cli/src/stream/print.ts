@@ -12,8 +12,8 @@ export function printLog(logData: LogData) {
   })
 }
 
-export function convertTable(log: LogItem[]): string {
-  const headers = Object.fromEntries(Object.keys(log[0]).map((k) => [k, k]))
-  const table = new TableLayout([headers, ...log])
+export function convertTable(logItems: LogItem[]): string {
+  const headers = Object.fromEntries(Object.keys(logItems[0]).map((k) => [k, k]))
+  const table = new TableLayout([headers, ...logItems])
   return table.toString()
 }

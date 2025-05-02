@@ -1,2 +1,2 @@
 export { setupLogStream } from './client'
-export  { startStream } from './server'
+export { startStream } from './server'
