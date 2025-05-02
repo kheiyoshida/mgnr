@@ -1,19 +1,22 @@
 /* eslint-disable no-console */
-import { CliScale } from '../aliases'
+import { CliMidiChOutletPort, CliScale } from '../aliases'
 import { LogData } from './types'
-import { CliMidiChOutletPort } from '../aliases/port'
+
+import net from 'net'
+import { getSocketPath } from './server'
 
 export async function setupLogStream(ports: CliMidiChOutletPort[], scales: CliScale[]) {
-  if (!(await isStreamAvailable())) return
+  const client = connectSocket()
+  if (!client) return
 
   let time = 0
   const interval = 250
   setInterval(() => {
     time += interval
-    void sendStream({
+    void sendStream(client, {
       head: msToMinutesSeconds(time),
       body: {
-        p: ports.map(p => p.logState),
+        p: ports.map((p) => p.logState),
         g: ports.map((p) => p.generator.logState),
         s: scales.map((s) => s.logState),
       },
@@ -21,27 +24,25 @@ export async function setupLogStream(ports: CliMidiChOutletPort[], scales: CliSc
   }, interval)
 }
 
-async function isStreamAvailable() {
+function connectSocket() {
   try {
-    await fetch('http://localhost:8080/ping')
-    return true
+    const socketPath = getSocketPath()
+    return net.createConnection(socketPath, () => {
+      console.log('Connected to stream socket.')
+    })
   } catch (e) {
-    console.log(`Stream server is not available. You can start stream server by "npx mgnr-cli-stream" in another window for monitoring`)
-    return false
+    console.log(
+      `Stream socket is not available. You can start stream server by "npx mgnr-cli-stream" in another window for monitoring`
+    )
+    return undefined
   }
 }
 
-const STREAM_URL = 'http://localhost:8080/log'
-
-async function sendStream(log: LogData) {
+function sendStream(client: net.Socket, log: LogData) {
   try {
-    await fetch(STREAM_URL, {
-      method: 'POST',
-      body: JSON.stringify(log),
-      headers: { 'Content-Type': 'application/json' },
-    })
+    client.write(JSON.stringify(log) + '\n')
   } catch (e) {
-    console.error(`failed to post log stream: ${(e as Error).message}`)
+    console.error(`failed to send log stream: ${(e as Error).message}`)
   }
 }
 

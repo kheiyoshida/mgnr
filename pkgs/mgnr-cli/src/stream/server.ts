@@ -1,26 +1,35 @@
 /* eslint-disable no-console */
-import cors from 'cors'
-import express from 'express'
+import net from 'net'
+import path from 'path'
+import os from 'os'
+import fs from 'fs'
 import { printLog } from './print'
 
-// TODO: come up with a lighter solution than building a local server
+export function getSocketPath() {
+  // Use a platform-safe socket path
+  return os.platform() === 'win32'
+    ? '\\\\.\\pipe\\mgnr-cli-socket'
+    : path.join(os.tmpdir(), 'mgnr-cli-socket.sock')
+}
+
 export function startStream() {
-  const port = 8080
-  const server = express()
-  server.use(cors({ origin: '*' }))
-  server.use(express.json())
-  server.get('/ping', (req, res) => {
-    res.status(200).json('okay')
-  })
-  server.post('/log', (req, res) => {
-    printLog(req.body)
-    res.json()
+  const socketPath = getSocketPath()
+
+  // Delete the socket file first if exists (Linux/Mac)
+  if (os.platform() !== 'win32' && fs.existsSync(socketPath)) {
+    fs.unlinkSync(socketPath)
+  }
+
+  const server = net.createServer((socket) => {
+    socket.on('data', (data) => {
+      printLog(JSON.parse(data.toString()))
+    })
   })
 
   try {
-    server.listen(port, () => {
-      console.clear()
-      console.log(`stream server is running on port ${port}`)
+    server.listen(socketPath, () => {
+
+      console.log(`stream socket is listening on ${socketPath}`)
     })
   } catch (err) {
     if (err instanceof Error) {
