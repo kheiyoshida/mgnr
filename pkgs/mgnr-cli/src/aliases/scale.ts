@@ -37,7 +37,7 @@ export class CliScale extends Scale implements Loggable {
       key: this.key,
       preference: this._conf.pref,
       range: `${this.pitchRange.min}-${this.pitchRange.max}`,
-      inMod: this.inModulation
+      inMod: this.inModulation,
     }
   }
 }
