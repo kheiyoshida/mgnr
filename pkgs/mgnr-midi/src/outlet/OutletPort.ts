@@ -28,7 +28,9 @@ export class MidiChOutletPort extends OutletPort<MidiChOutlet> {
             ...concreteNote,
             dur: concreteNote.dur * divisionToUnit,
           },
-          this.scheduler.currentTime.add(i * loopOverhead + concretePosition + MidiChOutletPort.scheduleOverhead)
+          this.scheduler.currentTime.add(
+            i * loopOverhead + concretePosition + MidiChOutletPort.scheduleOverhead
+          )
         )
       })
 
@@ -48,12 +50,24 @@ export class MidiChOutletPort extends OutletPort<MidiChOutlet> {
 
   private handleElapsed(loopNth: number) {
     if (!this.events.elapsed) return
-    this.events.elapsed(this.generator, loopNth)
+    try {
+      this.events.elapsed(this.generator, loopNth)
+    } catch (err) {
+      // eslint-disable-next-line no-console
+      console.warn(`error caught at onElapsed(): `,(err as Error).message)
+      this.events.elapsed = undefined
+    }
   }
 
   private handleEnded(loopNth: number) {
     if (this.events.ended) {
-      this.events.ended(this.generator, loopNth)
+      try {
+        this.events.ended(this.generator, loopNth)
+      } catch (err) {
+        // eslint-disable-next-line no-console
+        console.warn(`error caught at onEnded()`,(err as Error).message)
+        this.events.ended = undefined
+      }
     }
     this.loopSequence(this.numOfLoops) // initiate loop again
   }
