@@ -27,12 +27,20 @@ export async function setupLogStream(ports: CliMidiChOutletPort[], scales: CliSc
 function connectSocket() {
   try {
     const socketPath = getSocketPath()
-    return net.createConnection(socketPath, () => {
+    const socket = net.createConnection(socketPath, () => {
       console.log('Connected to stream socket.')
     })
+
+    socket.on('error', (err) => {
+      console.log(
+        `Stream socket connection failed: ${(err as Error).message}. You can start stream server by "npx mgnr-cli-stream" in another window for monitoring`
+      )
+    })
+
+    return socket
   } catch (e) {
     console.log(
-      `Stream socket is not available. You can start stream server by "npx mgnr-cli-stream" in another window for monitoring`
+      `Failed to initiate stream socket connection: ${(e as Error).message}`
     )
     return undefined
   }

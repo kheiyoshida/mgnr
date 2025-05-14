@@ -22,13 +22,16 @@ export function startStream() {
 
   const server = net.createServer((socket) => {
     socket.on('data', (data) => {
-      printLog(JSON.parse(data.toString()))
+      try {
+        printLog(JSON.parse(data.toString()))
+      } catch (e) {
+        console.error(e)
+      }
     })
   })
 
   try {
     server.listen(socketPath, () => {
-
       console.log(`stream socket is listening on ${socketPath}`)
     })
   } catch (err) {
