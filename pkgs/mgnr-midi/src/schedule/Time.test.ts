@@ -14,4 +14,15 @@ describe(`${Time.name}`, () => {
     expect(time.toSeconds()).toBe(expected)
     expect(time.toMillis()).toBe(expected * 1_000)
   })
+
+  test(`${Time.prototype.isOrBefore.name}`, () => {
+    const a = new Time(2)
+    const b = new Time(1)
+    const c = new Time(2)
+    const d = new Time(3)
+
+    expect(a.isOrBefore(b)).toBe(false)
+    expect(a.isOrBefore(c)).toBe(true)
+    expect(a.isOrBefore(d)).toBe(true)
+  })
 })
