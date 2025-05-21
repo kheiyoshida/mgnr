@@ -1,6 +1,6 @@
 {
   "name": "@mgnr/cli",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
@@ -34,7 +34,7 @@
   "author": "Katsumi Yoshida",
   "license": "ISC",
   "dependencies": {
-    "mgnr-midi": "workspace:@mgnr/midi@^0.0",
+    "mgnr-midi": "workspace:@mgnr/midi@^0.1",
     "table-layout": "^4.1.1"
   },
   "devDependencies": {
