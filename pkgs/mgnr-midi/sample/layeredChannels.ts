@@ -15,9 +15,9 @@ const midiCh4 = new mgnr.MidiChannel(midiPort, 4)
 const outlet1 = new mgnr.MidiChOutlet(layeredChannels)
 const outlet2 = new mgnr.MidiChOutlet(midiCh4)
 
-const scale = mgnr.createScale([30, 50, 62])
+const scale = new mgnr.Scale([30, 50, 62])
 
-const generator = mgnr.SequenceGenerator.create({
+const generator = new mgnr.SequenceGenerator({
   scale,
   note: {
     duration: 1,
@@ -60,7 +60,7 @@ const notes = {
   ],
 }
 
-const generator2 = mgnr.SequenceGenerator.create({
+const generator2 = new mgnr.SequenceGenerator({
   scale,
   sequence: {
     density: 0.25,

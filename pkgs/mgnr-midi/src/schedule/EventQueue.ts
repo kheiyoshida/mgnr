@@ -6,7 +6,7 @@ export class EventQueue {
 
   push(...events: SchedulerEvent[]) {
     for(let i = 0; i < events.length; i++) {
-      if (this.queue.some(e => e.isIdentical(events[i]))) return
+      if (this.queue.some(e => e.isIdentical(events[i]))) continue
       this.queue.push(events[i])
     }
     this.queue.sort((a, b) => {

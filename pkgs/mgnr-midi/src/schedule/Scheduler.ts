@@ -1,4 +1,4 @@
-import { MidiMessageEvent, SchedulerEvent } from './Event'
+import { MidiEventBase, SchedulerEvent } from './Event'
 import { Clock } from './Clock'
 import { Time } from './Time'
 import { EventQueue } from './EventQueue'
@@ -36,8 +36,8 @@ export class Scheduler {
   }
 
   start() {
+    this.invokeEvents()
     this.clock.start()
-    this.invokeEvents() // invoke events at 0
   }
 
   private lookAheadTime = new Time(1)
@@ -51,14 +51,19 @@ export class Scheduler {
   static multiEventsBufferInterval = 0
 
   private invokeEvents() {
-    const now = this.clock.currentTime
-    const lookAhead = this.clock.currentTime.add(this.lookAheadTime.index)
+    const now = this.currentTime
+    const lookAhead = now.add(this.lookAheadTime.index)
     const events = this.eventQueue.retrieve(lookAhead)
-    if (events.length === 0) return;
+    if (events.length === 0) return
 
     let currentTargetTime = events[0].time.index
     let accumulatedWindow = 0
     for (const event of events) {
+      if (event.time.isOrBefore(now)) {
+        event.invoke()
+        continue
+      }
+
       if (event.time.index !== currentTargetTime) {
         currentTargetTime = event.time.index
         accumulatedWindow = 0
@@ -66,10 +71,10 @@ export class Scheduler {
 
       // invoke the event at the timing
       const diff = event.time.index - now.index
-      setTimeout(() => event.invoke(), diff * Time.unitInMillis + accumulatedWindow)
+      setTimeout(() => event.invoke(), diff * (Time.unitInMillis + accumulatedWindow))
 
       // midi messages should avoid rushing at the same time
-      if (event instanceof MidiMessageEvent) {
+      if (event instanceof MidiEventBase) {
         accumulatedWindow += Scheduler.multiEventsBufferInterval
       }
     }

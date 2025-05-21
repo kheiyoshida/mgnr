@@ -1,5 +1,5 @@
 import { EventQueue } from './EventQueue'
-import { MidiMessageEvent, MidiMessageType, ScheduledCallbackEvent, SchedulerEvent } from './Event'
+import { MidiEventBase, MidiMessageType, CallbackEvent, SchedulerEvent } from './Event'
 import { Time } from './Time'
 
 describe(`${EventQueue.name}`, () => {
@@ -7,22 +7,22 @@ describe(`${EventQueue.name}`, () => {
     const queue = new EventQueue()
     const cb = jest.fn()
 
-    const a = new ScheduledCallbackEvent(0, cb)
-    const b = new ScheduledCallbackEvent(2, cb)
-    const c = new ScheduledCallbackEvent(4, cb)
-    const d = new ScheduledCallbackEvent(1, cb)
+    const a = new CallbackEvent(0, cb)
+    const b = new CallbackEvent(2, cb)
+    const c = new CallbackEvent(4, cb)
+    const d = new CallbackEvent(1, cb)
     queue.push(a, b, c, d)
 
     const result = queue.retrieve(new Time(2))
     expect(result).toEqual([a, d, b])
   })
 
-  class MidiMessageEventImpl extends MidiMessageEvent {
+  class MidiMessageEventImpl extends MidiEventBase {
     constructor(time: Time | number, message: MidiMessageType) {
       super(time, message)
     }
     isIdentical(other: SchedulerEvent): boolean {
-      if (other instanceof MidiMessageEvent) {
+      if (other instanceof MidiEventBase) {
         return this.messageType === other.messageType
       }
       return false
@@ -36,7 +36,7 @@ describe(`${EventQueue.name}`, () => {
     const queue = new EventQueue()
     const cb = jest.fn()
 
-    const a = new ScheduledCallbackEvent(0, cb)
+    const a = new CallbackEvent(0, cb)
     const b = new MidiMessageEventImpl(0, MidiMessageType.NoteOn)
     const c = new MidiMessageEventImpl(0, MidiMessageType.NoteOff)
     const d = new MidiMessageEventImpl(0, MidiMessageType.CC)

@@ -27,7 +27,7 @@ export abstract class SchedulerEvent {
   abstract isPriorTo(other: SchedulerEvent): number
 }
 
-export class ScheduledCallbackEvent extends SchedulerEvent {
+export class CallbackEvent extends SchedulerEvent {
   constructor(time: Time | number, callback: () => void) {
     super(time)
     this._callback = callback
@@ -44,7 +44,7 @@ export class ScheduledCallbackEvent extends SchedulerEvent {
   }
 
   isPriorTo(other: SchedulerEvent): number {
-    if (other instanceof MidiMessageEvent) return -1
+    if (other instanceof MidiEventBase) return -1
     return 0
   }
 }
@@ -55,7 +55,7 @@ export enum MidiMessageType {
   CC = 2,
 }
 
-export abstract class MidiMessageEvent extends SchedulerEvent {
+export abstract class MidiEventBase extends SchedulerEvent {
   public readonly messageType: MidiMessageType
 
   protected constructor(time: Time | number, messageType: MidiMessageType) {
@@ -64,8 +64,8 @@ export abstract class MidiMessageEvent extends SchedulerEvent {
   }
 
   isPriorTo(other: SchedulerEvent): number {
-    if (other instanceof ScheduledCallbackEvent) return 1
-    if (other instanceof MidiMessageEvent) {
+    if (other instanceof CallbackEvent) return 1
+    if (other instanceof MidiEventBase) {
       if (this.messageType === other.messageType) return 0
       else return this.messageType < other.messageType ? -1 : 1
     }

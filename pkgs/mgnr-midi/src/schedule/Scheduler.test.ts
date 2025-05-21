@@ -1,6 +1,6 @@
 import { Scheduler } from './Scheduler'
 import { Time } from './Time'
-import { MidiMessageEvent, MidiMessageType, ScheduledCallbackEvent, SchedulerEvent } from './Event'
+import { MidiEventBase, MidiMessageType, CallbackEvent, SchedulerEvent } from './Event'
 
 describe(`${Scheduler.name}`, () => {
   beforeEach(() => jest.useFakeTimers())
@@ -16,9 +16,9 @@ describe(`${Scheduler.name}`, () => {
     const cb3 = jest.fn()
 
     scheduler.scheduleEvents(
-      new ScheduledCallbackEvent(0, cb),
-      new ScheduledCallbackEvent(1, cb2),
-      new ScheduledCallbackEvent(2, cb3)
+      new CallbackEvent(0, cb),
+      new CallbackEvent(1, cb2),
+      new CallbackEvent(2, cb3)
     )
     scheduler.start()
 
@@ -40,7 +40,7 @@ describe(`${Scheduler.name}`, () => {
     const mockMidiSend = jest.fn()
     const cb = jest.fn()
 
-    class MidiMessageEventImpl extends MidiMessageEvent {
+    class MidiMessageEventImpl extends MidiEventBase {
       constructor(time: number, message: MidiMessageType) {
         super(time, message)
       }
@@ -57,7 +57,7 @@ describe(`${Scheduler.name}`, () => {
 
     // 3 callbacks at a time
     scheduler.scheduleEvents(
-      new ScheduledCallbackEvent(2, cb),
+      new CallbackEvent(2, cb),
       new MidiMessageEventImpl(2, MidiMessageType.NoteOn),
       new MidiMessageEventImpl(2, MidiMessageType.NoteOn),
       new MidiMessageEventImpl(2, MidiMessageType.NoteOn)
