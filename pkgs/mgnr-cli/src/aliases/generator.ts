@@ -34,6 +34,16 @@ export class CliSequenceGenerator extends SequenceGenerator implements Loggable 
     this.updateConfig({ sequence: { polyphony: 'poly' } })
   }
 
+  extend(length: number) {
+    this.sequence.extend(length)
+    this.constructNotes()
+  }
+
+  shrink(length: number) {
+    this.sequence.shrink(length)
+    this.adjustNotes()
+  }
+
   flush() {
     this.context.sequence.deleteEntireNotes()
   }
