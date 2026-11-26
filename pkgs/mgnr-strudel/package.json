@@ -1,0 +1,35 @@
+{
+  "name": "@mgnr/strudel",
+  "description": "strudel integration for mgnr",
+  "homepage": "https://mgnr-lib.vercel.app",
+  "version": "0.0.1",
+  "type": "module",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    "import": "./dist/index.js",
+    "require": "./dist/index.cjs"
+  },
+  "files": [
+    "src",
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsup",
+    "prepublishOnly": "pnpm build",
+    "test": "cd ../.. && jest --selectProjects mgnr-strudel",
+    "dev": "tsup --watch & pnx serve ./dist --cors"
+  },
+  "author": "Katsumi Yoshida",
+  "license": "ISC",
+  "dependencies": {
+    "@mgnr/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@strudel/core": "^1.2.6",
+    "serve": "^14.2.8",
+    "tsup": "^8.4.0",
+    "typescript": "^5.4.5"
+  }
+}
