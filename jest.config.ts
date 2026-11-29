@@ -21,7 +21,7 @@ const JestConfig: Config = {
       isolatedModules: false,
     },
   },
-  // even thoug it's on top level, this is for each project level
+  // even though it's on top level, this is for each project level
   // do not run --coverage from root dir
   collectCoverageFrom: [
     '<rootDir>/**/*.ts',
@@ -53,6 +53,11 @@ const JestConfig: Config = {
       ...RootConfig,
       displayName: 'mgnr-tone',
       rootDir: './pkgs/mgnr-tone',
+    },
+    {
+      ...RootConfig,
+      displayName: 'mgnr-strudel',
+      rootDir: './pkgs/mgnr-strudel',
     },
     {
       ...RootConfig,

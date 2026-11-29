@@ -27,7 +27,6 @@
     "@mgnr/core": "workspace:^"
   },
   "devDependencies": {
-    "@strudel/core": "^1.2.6",
     "serve": "^14.2.8",
     "tsup": "^8.4.0",
     "typescript": "^5.4.5"

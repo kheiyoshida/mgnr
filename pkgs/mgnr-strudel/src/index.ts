@@ -1,1 +1,1 @@
-export const foo = 2;
+export { ex1miniString } from './examples/ex1'
