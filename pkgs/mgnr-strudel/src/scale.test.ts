@@ -1,4 +1,4 @@
-import { makeScale } from './scale'
+import { makeSampleScale, makeScale } from './scale'
 import { ScaleConf } from '@mgnr/core'
 
 describe(`scale`, () => {
@@ -8,4 +8,9 @@ describe(`scale`, () => {
     const scale2 = makeScale('scale', scaleConf)
     expect(scale1).toBe(scale2)
   })
+})
+
+test(`makeSampleScale`, () => {
+  const scale = makeSampleScale('sample', ['bd', 'hh', 'sd'])
+  expect(typeof scale.pickRandomPitch()).toBe('number')
 })

@@ -1,5 +1,6 @@
 import { convertToMini } from './mini'
 import { Sequence } from '@mgnr/core'
+import { SampleNameMapper } from '../scale'
 
 describe(`${convertToMini.name}`, () => {
   it(`should convert mgnr sequence into strudel-ready mini notation`, () => {
@@ -88,5 +89,32 @@ describe(`${convertToMini.name}`, () => {
     expect(converted[1].notes).toBe(`<- - 67 - >*16`)
     expect(converted[1].noteDuration).toBeGreaterThanOrEqual(2)
     expect(converted[1].noteDuration).toBeLessThanOrEqual(4)
+  })
+
+  it(`can map to actual sample name if mapper provided`, () => {
+    const mapper: SampleNameMapper = new SampleNameMapper({ bd: 60, hh: 61, sd: 62 })
+    const seq = new Sequence({
+      length: 4,
+      division: 16
+    })
+    seq.replaceEntireNotes({
+      0: [
+        { pitch: 60, vel: 100, dur: 1 }
+      ],
+      1: [
+        { pitch: 61, vel: 100, dur: 1 }
+      ],
+      2: [
+        { pitch: 60, vel: 100, dur: 1 },
+        { pitch: 62, vel: 100, dur: 1 }
+      ],
+      3: [
+        { pitch: 61, vel: 100, dur: 1 }
+      ],
+    })
+    const converted = convertToMini(seq, mapper)
+
+    expect(converted).toHaveLength(1)
+    expect(converted[0].notes).toBe(`<bd hh [bd, sd] hh >*16`)
   })
 })

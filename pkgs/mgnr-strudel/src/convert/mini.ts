@@ -1,9 +1,10 @@
 import { Sequence } from '@mgnr/core'
 import { MiniPatternLayer } from './pattern'
 import { randomIntInclusiveBetween } from '../utils/random'
+import { SampleNameMapper } from '../scale'
 
-export function convertToMini (sequence: Sequence): MiniPatternLayer[] {
-  const noteLayers: Record<number, (number|number[])[]> = {}
+export function convertToMini (sequence: Sequence, sampleMapper?: SampleNameMapper): MiniPatternLayer[] {
+  const noteLayers: Record<number, (number|string|(number|string)[])[]> = {}
 
   // insert each note to the corresponding duration layer
   for (let pos = 0; pos < sequence.length; pos++) {
@@ -17,12 +18,15 @@ export function convertToMini (sequence: Sequence): MiniPatternLayer[] {
 
       noteLayers[dur] ??= Array(sequence.length).fill(null)
 
+      const note = sampleMapper ? sampleMapper.toSample(n.pitch) : n.pitch
+
       if (!noteLayers[dur][pos]) {
-        noteLayers[dur][pos] = n.pitch
+        noteLayers[dur][pos] = note
       } else {
         const existing = noteLayers[dur][pos]
-        if (typeof existing === 'number') noteLayers[dur][pos] = [existing, n.pitch]
-        else noteLayers[dur][pos] = [...(noteLayers[dur][pos] as number[]), n.pitch]
+        if (typeof existing === 'number') noteLayers[dur][pos] = [existing, note]
+        else if (typeof existing === 'string') noteLayers[dur][pos] = [existing, note]
+        else noteLayers[dur][pos] = [...(noteLayers[dur][pos] as number[]), note]
       }
     }
   }

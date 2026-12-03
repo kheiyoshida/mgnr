@@ -2,6 +2,7 @@ import { GeneratorConf, SequenceGenerator } from '@mgnr/core'
 import { makePermanent } from './utils/permanent'
 import { convertToMini } from './convert/mini'
 import { convertToPattern } from './convert/pattern'
+import { SampleScale } from './scale'
 
 export class StrudelSequenceGenerator extends SequenceGenerator {
   /**
@@ -10,7 +11,12 @@ export class StrudelSequenceGenerator extends SequenceGenerator {
    * @returns strudel's Pattern
    */
   public get pattern(): unknown {
-    return convertToPattern(convertToMini(this.sequence))
+    const miniLayers = convertToMini(
+      this.sequence,
+      this.scale instanceof SampleScale ? this.scale.mapper : undefined
+    )
+    console.log(miniLayers)
+    return convertToPattern(miniLayers)
   }
 
   public get pat() {

@@ -1,2 +1,2 @@
 export { gen } from './generator'
-export { makeScale } from './scale'
+export { makeScale, makeSampleScale } from './scale'
