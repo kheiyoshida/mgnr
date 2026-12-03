@@ -1,8 +1,8 @@
 {
   "name": "@mgnr/strudel",
   "description": "strudel integration for mgnr",
-  "homepage": "https://mgnr-lib.vercel.app",
-  "version": "0.0.1",
+  "homepage": "https://github.com/kheiyoshida/mgnr",
+  "version": "0.0.3",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",
