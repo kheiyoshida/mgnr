@@ -112,6 +112,9 @@ importers:
       '@mgnr/core':
         specifier: workspace:^
         version: link:../mgnr-core
+      utils:
+        specifier: 'workspace:'
+        version: link:../utils
     devDependencies:
       serve:
         specifier: ^14.2.8

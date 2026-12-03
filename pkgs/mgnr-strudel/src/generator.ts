@@ -1,24 +1,23 @@
 import { GeneratorConf, SequenceGenerator } from '@mgnr/core'
-import { makePermanent } from './permanent/permanent'
-import { convertToMini } from './convert/converter'
+import { makePermanent } from './utils/permanent'
+import { convertToMini } from './convert/mini'
+import { convertToPattern } from './convert/pattern'
 
 export class StrudelSequenceGenerator extends SequenceGenerator {
-  // TODO: define util methods to be used in strudel repl
-
   /**
    * get the actual pattern using repl-bound mini function
    *
    * @returns strudel's Pattern
    */
   public get pattern(): unknown {
-    const miniEval = (window as any).mini
-    if (miniEval == undefined) throw new Error(`mini function not found`)
-    return miniEval(convertToMini(this.sequence))
+    return convertToPattern(convertToMini(this.sequence))
   }
 
   public get pat() {
     return this.pattern
   }
+
+  // TODO: define util methods to be used in strudel repl
 }
 
 /**
